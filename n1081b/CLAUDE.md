@@ -74,6 +74,9 @@ Runtime state lives in `config/n1081b_access/` (gitignored):
 Quick check: `python -c "from n1081b.n1081b_session import quarantine_status; print(quarantine_status('192.168.10.244'))"`.
 
 ## Current board state (update when it changes)
+- **What the SiPM enable does on the detector side** (schematic from Ciro Boiano, 2026-12-15): high or unplugged = wall on,
+  0 V = all 12 inputs of the summing board disconnected from the amplifiers. The input is ~20 kΩ, not 50 Ω; a terminator
+  blanks the wall. The bias stays on. `~/PycharmProjects/MX17_Documentation/sipm_wall/summing_board/README.md` §3.
 - **M6 (.245) SEC_B/SEC_C enable ALIASING + 07-23 mesh re-cabling.** On SEC_C's Out 4, the
   NIM/TTL type and the invert follow **Section C** (correct) but the **enable bit follows
   Section B's Out 4** — confirmed after a hard power cycle. SEC_B's status switches still
