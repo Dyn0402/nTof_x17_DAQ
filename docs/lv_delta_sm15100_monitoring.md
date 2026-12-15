@@ -82,3 +82,34 @@ The total, without the optional relay and the spare ADAM, is roughly €400-500.
   current with a `delta_lv_info` block in the run config and refuses to start on DC fail, over-temperature, limit or
   constant-current mode.
 - Optionally, the same reading goes on a watcher and the Flask overview page, so that the current is logged over time.
+
+## 6. Cheap version, under €20 (Dylan, 15 Dec 2026: the ADAM is too expensive)
+
+Dylan set a limit of €20, so the ADAM-6017 is out. The cheap version uses an ESP32 board with Ethernet, the WT32-ETH01,
+together with an ADS1115 16-bit ADC module. The board serves a small JSON web page, and the DAQ reads it over HTTP in
+the same way `weiner_ps_monitor.py` read the PL512's web page.
+
+- The board is powered from CON E pin 7. Pin 7 gives +12 V and can supply at most 0.2 A. A small buck converter brings
+  it down to 5 V, and the board then draws roughly 50-60 mA at 12 V. Because the board takes its power from the supply
+  itself, its ground is the supply's negative output, and nothing else. The Ethernet port is transformer-isolated, so
+  the board does not connect the LV line to the PC or network ground. For the same reason, we do not power the board
+  from USB while the supply is running.
+- The ADS1115 reads the voltage monitor (pin 10) and the current monitor (pin 2), both against pin 1. A third ADS1115
+  input reads the voltage at the crate through a 2:1 divider, against the supply's negative output. This reading
+  therefore includes the drop in the negative lead.
+- The status bits go to the ESP32 GPIOs through dividers: DC fail (pin 14), over-temperature (pin 12), limit (pin 13)
+  and constant-current mode (pin 4). The dividers are 1 kΩ and 2 kΩ, which bring the 5 V logic to the 3.3 V of the
+  GPIOs.
+- It uses the network address 192.168.10.223 on the DAQ switch.
+
+| Item | Qty | ~€ |
+|---|---|---|
+| Phoenix MC 1,5/2-ST-3,81 plug (CON A link) | 1-2 | 2-4 |
+| WT32-ETH01 (ESP32 + LAN8720 Ethernet) | 1 | 6-10 |
+| ADS1115 module | 1 | 2-4 |
+| MP1584 (or similar) 12 → 5 V buck module | 1 | 1 |
+| D-sub 15 male + hood | 1 | 2-3 |
+| Resistors, wire, Cat6 cable: from the lab | - | 0 |
+
+The total is about €13-20, roughly half of it from AliExpress, or a bit more from a European shop. A USB-serial adapter
+is needed once, to flash the board, and the lab probably has one.
