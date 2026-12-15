@@ -113,3 +113,24 @@ the same way `weiner_ps_monitor.py` read the PL512's web page.
 
 The total is about €13-20, roughly half of it from AliExpress, or a bit more from a European shop. A USB-serial adapter
 is needed once, to flash the board, and the lab probably has one.
+
+### 6.1 What the cheap version measures
+
+| Quantity | Source | At our operating point | ADS1115 resolution (±4.096 V range) |
+|---|---|---|---|
+| Voltage at the supply terminals | CON E pin 10, 0-5 V = 0-15 V | 5.4 V reads 1.80 V | about 0.4 mV of output voltage |
+| Total current drawn by the crate | CON E pin 2, 0-5 V = 0-100 A | 25 A reads 1.25 V | about 2.5 mA |
+| Voltage at the crate | Crate LV input through a 2:1 divider | about 5.2 V reads about 2.6 V | about 0.25 mV |
+| Status bits: DC fail, over-temperature, limit, constant-current mode | CON E pins 14, 12, 13, 4 | all 0 | on/off |
+
+The resolution is much finer than the accuracy. The accuracy is set by the calibration of the supply's own monitor
+outputs and by the resistors in the dividers. We expect it to be roughly 0.1-0.5 % of full scale (to check in the
+manual). This is enough to see a drift or a jump. To know the absolute value, we calibrate once against the Keithley.
+The terminal voltage minus the crate voltage gives the drop in the cables, so we can follow the cable drop as the
+current changes.
+
+The monitor reads only the total current. It cannot tell which FEU draws what.
+
+Input protection: the ADS1115 runs at 3.3 V, so an input must stay below about 3.6 V. In a fault the monitors can reach
+5 V. For this reason, each ADS1115 input gets a series resistor of about 10 kΩ, which limits the current into the
+chip's clamp diodes.
